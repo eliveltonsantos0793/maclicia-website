@@ -1,4 +1,4 @@
-import { WHATSAPP_NUMBER, services, galleryImages } from "./site-data.js";
+import { WHATSAPP_NUMBER, services, galleryImages, reviews } from "./site-data.js";
 
 const root = document.documentElement;
 const themeToggle = document.querySelector(".theme-toggle");
@@ -156,6 +156,15 @@ document.querySelectorAll("[data-scroll]").forEach(button => {
     track?.scrollBy({ left: Number(button.dataset.direction) * track.clientWidth * 0.82, behavior: "smooth" });
   });
 });
+if (reviews.length) {
+  const reviewsTrack = document.querySelector("#reviews-track");
+  reviewsTrack.innerHTML = reviews.map(review => `
+    <article class="review-card"><p class="review-quote">“${review.text}”</p><strong>${review.author}</strong>${review.detail ? `<span>${review.detail}</span>` : ""}</article>
+  `).join("");
+} else {
+  document.querySelector("#reviews-carousel .carousel-controls")?.remove();
+}
+
 const lightbox = document.querySelector("#image-lightbox");
 galleryTrack.addEventListener("click", event => {
   const card = event.target.closest("[data-gallery-index]");
