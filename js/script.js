@@ -65,9 +65,10 @@ document.querySelector("#current-year").textContent = new Date().getFullYear();
 const filterHost = document.querySelector("#service-filters");
 const serviceHost = document.querySelector("#service-list");
 const selectionPanel = document.querySelector("#selection-panel");
-const selected = new Set();
+const selected = new Map();
 let activeCategory = "Todos";
 const categories = ["Todos", ...new Set(services.map(service => service.category))];
+const mobileSelectionBar = document.querySelector("#mobile-selection-bar");
 
 function money(value) {
   return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -82,6 +83,10 @@ function renderServices() {
   const visible = services.filter(service => activeCategory === "Todos" || service.category === activeCategory);
   serviceHost.innerHTML = visible.map(service => `
     <article class="service-card">
+      <div class="service-card-media">
+        <img src="${service.image}" alt="Imagem ilustrativa de referência para ${service.name}" width="700" height="440" loading="lazy">
+        <span>Imagem ilustrativa</span>
+      </div>
       <label class="service-select">
         <input type="checkbox" data-service-id="${service.id}" ${selected.has(service.id) ? "checked" : ""}>
         <span class="checkmark" aria-hidden="true"></span><span class="sr-only">Selecionar ${service.name}</span>
@@ -94,7 +99,7 @@ function renderServices() {
   ).join("");
   serviceHost.querySelectorAll("[data-service-id]").forEach(input => {
     input.addEventListener("change", () => {
-      if (input.checked) selected.add(input.dataset.serviceId);
+      if (input.checked) selected.set(input.dataset.serviceId, 1);
       else selected.delete(input.dataset.serviceId);
       renderSelection();
     });
@@ -103,18 +108,47 @@ function renderServices() {
 function renderSelection() {
   const items = services.filter(service => selected.has(service.id));
   selectionPanel.hidden = items.length === 0;
+  mobileSelectionBar.hidden = items.length === 0;
+  document.body.classList.toggle("has-selection-bar", items.length > 0);
   if (!items.length) return;
-  document.querySelector("#selection-items").innerHTML = items.map(service =>
-    `<div class="selection-item"><span>${service.name}</span><strong>${money(service.price)}</strong></div>`
-  ).join("");
-  const total = items.reduce((sum, service) => sum + service.price, 0);
+
+  document.querySelector("#selection-items").innerHTML = items.map(service => {
+    const quantity = selected.get(service.id);
+    return `<div class="selection-item">
+      <div class="selection-item-info"><span>${service.name}</span><small>${money(service.price)} cada</small></div>
+      <div class="quantity-control">
+        <button type="button" data-qty-action="minus" data-service-id="${service.id}" aria-label="Diminuir quantidade de ${service.name}">−</button>
+        <span aria-live="polite">${quantity}</span>
+        <button type="button" data-qty-action="plus" data-service-id="${service.id}" aria-label="Aumentar quantidade de ${service.name}">+</button>
+        <strong>${money(service.price * quantity)}</strong>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.querySelectorAll("[data-qty-action]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.serviceId;
+      const quantity = selected.get(id) || 1;
+      if (button.dataset.qtyAction === "plus") selected.set(id, quantity + 1);
+      else if (quantity > 1) selected.set(id, quantity - 1);
+      else selected.delete(id);
+      renderServices();
+      renderSelection();
+    });
+  });
+
+  const total = items.reduce((sum, service) => sum + service.price * selected.get(service.id), 0);
+  const count = items.reduce((sum, service) => sum + selected.get(service.id), 0);
   document.querySelector("#selection-total").textContent = money(total);
+  document.querySelector("#mobile-selection-count").textContent = `${count} ${count === 1 ? "serviço" : "serviços"}`;
+  document.querySelector("#mobile-selection-total").textContent = money(total);
+
   const date = document.querySelector("#booking-date").value;
   const period = document.querySelector("#booking-period").value;
   const notes = document.querySelector("#booking-notes").value.trim();
   const lines = [
     "Olá! Gostaria de consultar a disponibilidade para os seguintes serviços:",
-    ...items.map(service => `• ${service.name} — ${money(service.price)}`),
+    ...items.map(service => `• ${selected.get(service.id)}x ${service.name} — ${money(service.price)} cada (subtotal: ${money(service.price * selected.get(service.id))})`),
     `Total estimado: ${money(total)}`,
     date ? `Data desejada: ${date}` : "",
     period ? `Período preferido: ${period}` : "",
@@ -137,6 +171,9 @@ document.querySelector("#clear-selection").addEventListener("click", () => {
 });
 ["booking-date", "booking-period", "booking-notes"].forEach(id => {
   document.querySelector("#" + id).addEventListener("input", renderSelection);
+});
+document.querySelector("#show-selection").addEventListener("click", () => {
+  selectionPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 renderFilters();
 renderServices();
@@ -198,3 +235,17 @@ lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightb
 lightbox.addEventListener("click", event => {
   if (event.target === lightbox) lightbox.close();
 });
+
+const revealElements = document.querySelectorAll(".service-card, .about-image, .about-copy, .differentiator-card, .gallery-card, .contact-panel");
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+  revealElements.forEach(element => element.classList.add("reveal"));
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealElements.forEach(element => revealObserver.observe(element));
+}
