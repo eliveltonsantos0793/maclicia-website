@@ -13,18 +13,18 @@ Website institucional desenvolvido com HTML5, CSS3 e JavaScript para apresentar 
 ## Estrutura do projeto
 
 ```text
-website/
+maclicia-website/
 ├── index.html
+├── README.md
 ├── css/
 │   └── style.css
 ├── js/
 │   └── script.js
-├── assets/
-│   └── images/
-│       ├── logo-header.jpeg
-│       └── logo-hero.jpeg
-|
-└── README.md
+└── assets/
+    └── images/
+        ├── logo.png
+        ├── logo-header.jpeg
+        └── logo-hero.jpeg
 ```
 
 ## Funcionalidades
