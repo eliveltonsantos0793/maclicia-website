@@ -12,6 +12,7 @@ export const services = [
 export const galleryImages = [
   { src: "https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=900&q=85", alt: "Imagem ilustrativa de unhas decoradas em tons delicados", caption: "Elegância delicada" },
   { src: "https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=85", alt: "Imagem ilustrativa de unhas com esmaltação", caption: "Clássico atemporal" },
-  { src: "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=900&q=85", alt: "Imagem ilustrativa de manicure", caption: "Beleza nos detalhes" },
-  { src: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=85", alt: "Referência ilustrativa de nail art", caption: "Inspiração para você" }
+  { src: "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=900&q=85", alt: "Imagem ilustrativa de manicure", caption: "Beleza nos detalhes" }
 ];
+
+export const reviews = [];
