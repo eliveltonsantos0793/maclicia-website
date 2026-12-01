@@ -114,7 +114,12 @@ h1 em, h2 em { color: var(--rose); font-weight: 400; }
 .gallery-card:hover img { transform: scale(1.04); }
 .gallery-card span { position: absolute; right: 0; bottom: 0; left: 0; padding: 36px 18px 16px; background: linear-gradient(transparent, rgba(20,12,16,.72)); color: #fff; font-family: var(--serif); font-size: 1.2rem; }
 .reviews-section { background: var(--surface-soft); }
-.reviews-empty { max-width: 680px; margin: 0 auto; padding: 36px; border: 1px solid var(--line); background: var(--surface); text-align: center; }
+.reviews-empty { width: min(100%, 680px); margin: 0 auto; padding: 36px; border: 1px solid var(--line); background: var(--surface); text-align: center; }
+.reviews-track { grid-auto-columns: minmax(280px, 48%); }
+.review-card { min-height: 220px; padding: 28px; border: 1px solid var(--line); background: var(--surface); scroll-snap-align: start; }
+.review-card .review-quote { color: var(--muted); font-family: var(--serif); font-size: 1.15rem; }
+.review-card strong, .review-card span { display: block; font-size: .78rem; }
+.review-card span { color: var(--muted); }
 .review-mark { display: block; color: var(--gold); font-family: var(--serif); font-size: 4rem; line-height: .8; }
 .reviews-empty p { margin: 14px 0 0; color: var(--muted); font-size: .88rem; }
 .location-section { background: var(--surface); }
@@ -189,6 +194,7 @@ h1 em, h2 em { color: var(--rose); font-weight: 400; }
   .whatsapp-action { width: 100%; text-align: center; }
   .horizontal-track { grid-auto-columns: minmax(78%, 78%); }
   .gallery-card { height: 330px; }
+  .reviews-track { grid-auto-columns: 88%; }
   .reviews-empty { padding: 28px 20px; }
   .map-frame, .map-frame iframe { min-height: 320px; height: 320px; }
   .contact-panel { align-items: flex-start; flex-direction: column; }
