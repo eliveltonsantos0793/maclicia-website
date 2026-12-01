@@ -143,6 +143,24 @@ renderServices();
 renderSelection();
 
 const galleryTrack = document.querySelector("#gallery-track");
+const galleryFilters = document.querySelector("#gallery-filters");
+let activeGalleryCategory = "Todas";
+const galleryCategories = ["Todas", ...new Set(galleryImages.map(item => item.category))];
+galleryFilters.innerHTML = galleryCategories.map(category => `<button class="filter-button ${category === activeGalleryCategory ? "is-active" : ""}" type="button" data-gallery-category="${category}" aria-pressed="${category === activeGalleryCategory}">${category}</button>`).join("");
+galleryFilters.addEventListener("click", event => {
+  const button = event.target.closest("[data-gallery-category]");
+  if (!button) return;
+  activeGalleryCategory = button.dataset.galleryCategory;
+  galleryFilters.querySelectorAll("button").forEach(item => {
+    const active = item.dataset.galleryCategory === activeGalleryCategory;
+    item.classList.toggle("is-active", active);
+    item.setAttribute("aria-pressed", String(active));
+  });
+  galleryTrack.querySelectorAll("[data-gallery-index]").forEach(card => {
+    const item = galleryImages[Number(card.dataset.galleryIndex)];
+    card.hidden = activeGalleryCategory !== "Todas" && item.category !== activeGalleryCategory;
+  });
+});
 galleryTrack.innerHTML = galleryImages.map((item, index) => `
   <button class="gallery-card" type="button" data-gallery-index="${index}" aria-label="Ampliar imagem: ${item.caption}">
     <img src="${item.src}" alt="${item.alt}" loading="lazy" width="900" height="1000">
